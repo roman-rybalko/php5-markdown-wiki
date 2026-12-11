@@ -431,7 +431,7 @@ class Markdown_Parser {
 		"doFencedCodeBlocks" => 5,
 		"doHeaders"         => 10,
 		"doHorizontalRules" => 20,
-		
+		"doTables"          => 35,
 		"doLists"           => 40,
 		"doCodeBlocks"      => 50,
 		"doBlockQuotes"     => 60,
@@ -1018,6 +1018,76 @@ class Markdown_Parser {
 
 		$codeblock = "<pre><code$class>$codeblock\n</code></pre>";
 		return "\n\n".$this->hashBlock($codeblock)."\n\n";
+	}
+
+	function doTables($text) {
+	#
+	#	Process Markdown tables (GitHub-flavored style)
+	#
+		$text = preg_replace_callback('{
+			(?:\n\n|\A\n?)              # Must be preceded by blank line
+			^(.*\|.*)\n                 # $1 = header row (must contain at least one |)
+			^([-=: |]+)\n               # $2 = separator row
+			((?:^.*\|.*\n?)*)           # $3 = body rows (multiple lines, must contain at least one |)
+			(?=\n\n|\Z)
+			}xm',
+			array(&$this, '_doTables_callback'), $text);
+
+		return $text;
+	}
+	function _doTables_callback($matches) {
+		$header = $matches[1];
+		$separator = $matches[2];
+		$body = $matches[3];
+
+		// Parse header cells
+		$header_cells = array_map('trim', explode('|', trim(trim($header), '|')));
+
+		// Parse alignment from separator row
+		$alignments = array();
+		$sep_cells = explode('|', trim(trim($separator), '|'));
+		foreach ($sep_cells as $cell) {
+			$cell = trim($cell);
+			if (preg_match('/^:?-+:?$/', $cell)) {
+				if (substr($cell, 0, 1) == ':' && substr($cell, -1) == ':') {
+					$alignments[] = ' style="text-align:center"';
+				} elseif (substr($cell, 0, 1) == ':') {
+					$alignments[] = ' style="text-align:left"';
+				} elseif (substr($cell, -1) == ':') {
+					$alignments[] = ' style="text-align:right"';
+				} else {
+					$alignments[] = '';
+				}
+			} else {
+				$alignments[] = '';
+			}
+		}
+
+		// Build HTML table
+		$table = "<table>\n<thead>\n<tr>\n";
+		foreach ($header_cells as $i => $cell) {
+			$align = isset($alignments[$i]) ? $alignments[$i] : '';
+			$table .= "<th{$align}>" . $this->runSpanGamut($cell) . "</th>\n";
+		}
+		$table .= "</tr>\n</thead>\n<tbody>\n";
+
+		// Parse body rows
+		$rows = explode("\n", $body);
+		foreach ($rows as $row) {
+			$row = trim($row);
+			if ($row == '') continue;
+			$cells = array_map('trim', explode('|', trim($row, '|')));
+			$table .= "<tr>\n";
+			foreach ($cells as $i => $cell) {
+				$align = isset($alignments[$i]) ? $alignments[$i] : '';
+				$table .= "<td{$align}>" . $this->runSpanGamut($cell) . "</td>\n";
+			}
+			$table .= "</tr>\n";
+		}
+
+		$table .= "</tbody>\n</table>";
+
+		return "\n\n" . $this->hashBlock($table) . "\n\n";
 	}
 
 	function doCodeBlocks($text) {
