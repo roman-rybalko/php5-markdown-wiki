@@ -428,6 +428,7 @@ class Markdown_Parser {
 	# These are all the transformations that form block-level
 	# tags like paragraphs, headers, and list items.
 	#
+		"doFencedCodeBlocks" => 5,
 		"doHeaders"         => 10,
 		"doHorizontalRules" => 20,
 		
@@ -986,6 +987,38 @@ class Markdown_Parser {
 		return "<li>" . $item . "</li>\n";
 	}
 
+
+	function doFencedCodeBlocks($text) {
+	#
+	#	Process fenced code blocks: ``` or ~~~
+	#
+		$text = preg_replace_callback('{
+				(?:\n\n|\A\n?)
+				^([`~]{3,})[ ]*(\w+)?[ ]*\n	# $1 = fence marker, $2 = language
+				(.*?)						# $3 = code content
+				\n\1[ ]*\n					# closing fence
+				(?=\n+|\Z)
+			}xms',
+			array(&$this, '_doFencedCodeBlocks_callback'), $text);
+
+		return $text;
+	}
+	function _doFencedCodeBlocks_callback($matches) {
+		$codeblock = $matches[3];
+		$language = $matches[2];
+
+		# Trim leading/trailing newlines
+		$codeblock = preg_replace('/\A\n+|\n+\z/', '', $codeblock);
+
+		# Escape HTML
+		$codeblock = htmlspecialchars($codeblock, ENT_NOQUOTES);
+
+		# Add language class if specified
+		$class = $language ? " class=\"language-$language\"" : '';
+
+		$codeblock = "<pre><code$class>$codeblock\n</code></pre>";
+		return "\n\n".$this->hashBlock($codeblock)."\n\n";
+	}
 
 	function doCodeBlocks($text) {
 	#
