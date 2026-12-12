@@ -733,8 +733,9 @@ HTML;
 <head>
 	<meta charset="UTF-8">
 	<title>{$response['title']}</title>
+	<link rel="stylesheet" href="{$this->config['cssUrl']}">
 </head>
-<body style="background-color: white;">
+<body>
 	<div id="page">
 		<div id="head">
 {$response['header']}
@@ -853,7 +854,7 @@ HTML;
 	protected function renderFileList($action) {
 		$fsdir = $this->dirname($action->model->file);
 		$urldir = $this->dirname($action->page);
-		$content[] = '<table>';
+		$content[] = '<table id="files">';
 		if (file_exists($fsdir)) foreach (scandir($fsdir) as $file) {
 			if ($file == '.' || $file == '..') continue;
 			$content[] = '<tr><td>';

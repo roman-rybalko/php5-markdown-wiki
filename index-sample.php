@@ -18,6 +18,9 @@ $config = array(
 	'baseUrl'     => '/markdown/index.php',
 	'pathInUrl'   => false,
 
+	# Can be relative (if you want it to be uploaded by users)
+	'cssUrl'      => '/markdown/style.css',
+	#'cssUrl'      => '/markdown/style-alt.css',
 );
 
 # And off we go...

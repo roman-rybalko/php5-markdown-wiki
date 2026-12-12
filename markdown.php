@@ -1050,11 +1050,11 @@ class Markdown_Parser {
 			$cell = trim($cell);
 			if (preg_match('/^:?-+:?$/', $cell)) {
 				if (substr($cell, 0, 1) == ':' && substr($cell, -1) == ':') {
-					$alignments[] = ' text-align: center;';
+					$alignments[] = ' style="text-align:center"';
 				} elseif (substr($cell, 0, 1) == ':') {
-					$alignments[] = ' text-align: left;';
+					$alignments[] = ' style="text-align:left"';
 				} elseif (substr($cell, -1) == ':') {
-					$alignments[] = ' text-align: right;';
+					$alignments[] = ' style="text-align:right"';
 				} else {
 					$alignments[] = '';
 				}
@@ -1064,10 +1064,10 @@ class Markdown_Parser {
 		}
 
 		// Build HTML table
-		$table = "<table style=\"border-collapse: collapse;\">\n<thead>\n<tr>\n";
+		$table = "<table>\n<thead>\n<tr>\n";
 		foreach ($header_cells as $i => $cell) {
 			$align = isset($alignments[$i]) ? $alignments[$i] : '';
-			$table .= "<th style=\"border: 1px solid black;{$align}\">" . $this->runSpanGamut($cell) . "</th>\n";
+			$table .= "<th{$align}>" . $this->runSpanGamut($cell) . "</th>\n";
 		}
 		$table .= "</tr>\n</thead>\n<tbody>\n";
 
@@ -1080,7 +1080,7 @@ class Markdown_Parser {
 			$table .= "<tr>\n";
 			foreach ($cells as $i => $cell) {
 				$align = isset($alignments[$i]) ? $alignments[$i] : '';
-				$table .= "<td style=\"border: 1px solid black;{$align}\">" . $this->runSpanGamut($cell) . "</td>\n";
+				$table .= "<td{$align}>" . $this->runSpanGamut($cell) . "</td>\n";
 			}
 			$table .= "</tr>\n";
 		}
