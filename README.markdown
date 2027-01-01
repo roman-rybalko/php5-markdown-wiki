@@ -60,7 +60,6 @@ Nginx Config
 To-do:
 ------
 
-* Specifying a stylesheet
 * Extract topmost header in document for use as a title
 * Documentation of install
 * Override layout rendering with templates
